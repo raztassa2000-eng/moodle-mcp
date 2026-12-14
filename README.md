@@ -35,7 +35,7 @@
 
 משם Claude יוריד את הפרויקט, יתקין אותו, יבחר את המוסד שלכם ויחבר את השרת ל-Claude Code, וגם ל-Claude Desktop אם הוא מותקן אצלכם. בסוף הוא יבקש מכם דבר אחד: להריץ פקודת התחברות אחת בטרמינל (שלב 2 למטה). סיסמה ומפתח לא מדביקים בצ'אט.
 
-**איפה זה עובד:** ב-Claude Code וב-Claude Desktop (מק וווינדוס). השרת רץ על המחשב שלכם, ולכן הוא לא זמין באתר claude.ai ובאפליקציה בטלפון.
+**איפה זה עובד:** ב-Claude Code וב-Claude Desktop (מק וווינדוס). השרת רץ על המחשב שלכם. רוצים אותו גם באתר claude.ai ובטלפון? ראו [גישה מכל מקום](#remote).
 
 ## 🧰 מה הוא יודע לעשות
 
@@ -170,7 +170,20 @@ env = { MOODLE_SITE = "tau" }
 
 <div dir="rtl">
 
-נבדק רק ב-Claude Code; האחרות לפי מה שהן תומכות בו. **לא עובד** ב-ChatGPT, ב-Gemini באתר, ב-claude.ai ובאפליקציות בטלפון: הן מתחברות רק לשרתים שמתארחים באינטרנט, והשרת הזה רץ על המחשב שלכם.
+נבדק רק ב-Claude Code; האחרות לפי מה שהן תומכות בו. ההתקנה הזו **לא עובדת** ב-ChatGPT, ב-Gemini באתר, ב-claude.ai ובאפליקציות בטלפון: הן מתחברות רק לשרתים שמתארחים באינטרנט. ל-claude.ai ולאפליקציה שלו יש פתרון: [גישה מכל מקום](#remote).
+
+<a id="remote"></a>
+
+## 🌍 גישה מכל מקום (claude.ai והטלפון)
+
+מעלים עותק פרטי של השרת לאינטרנט, והוא עובד גם כשהמחשב כבוי. כל סטודנט צריך שרת משלו, כי השרת מחזיק את מפתח ה-Moodle שלו.
+
+1. עושים Fork לריפו, ונרשמים ל-[Render](https://render.com) עם GitHub.
+2. ב-Render: **New ← Blueprint**, ובוחרים את ה-Fork. בשדה `MOODLE_TOKEN` מדביקים את המפתח (התוכן של `.token`). אם אתם לא בתל אביב, משנים את `MOODLE_SITE` ב-`render.yaml` לפני כן.
+3. אחרי הפריסה, בלשונית **Environment** מעתיקים את `MCP_AUTH_TOKEN`. זו הסיסמה שמגינה על השרת.
+4. ב-claude.ai: **Settings ← Connectors ← Add custom connector**. הכתובת היא `https://<השם-שלכם>.onrender.com/mcp`, וב-Request headers מוסיפים `Authorization` עם הערך `Bearer <הסיסמה>`.
+
+**חשוב לדעת:** המפתח והסיסמה פותחים גישה לכל ה-Moodle שלכם, אז לא משתפים אותם. בתוכנית החינמית השרת נרדם אחרי 15 דקות, והבקשה הראשונה אחר כך לוקחת בערך דקה. במקום ההורדות למחשב יש `read_file`, שקורא קובצי PDF, Word, PowerPoint ותמונות ישירות לשיחה.
 
 ## 🏫 בוחרים מוסד
 
@@ -219,7 +232,7 @@ mkdir -p ~/.claude/skills && cp -r skills/moodle ~/.claude/skills/
 
 ## 🔒 אבטחה
 
-- ה-token שווה ערך לסיסמה לקריאת ה-Moodle שלכם. לא מעלים אותו ל-git ולא מדביקים אותו בצ'אט.
+- ה-token הוא המפתח של אפליקציית Moodle, ומי שמחזיק בו יכול לפעול בשמכם. הכלים כאן רק קוראים, אבל שומרים עליו כמו על סיסמה: לא מעלים אותו ל-git ולא מדביקים אותו בצ'אט.
 - ב-`--login` הסיסמה עוברת רק ל-Moodle של המוסד ולא נשמרת. המפתח שחוזר נבדק לפני שהוא נשמר.
 - ה-token נשלח רק לשרת ה-Moodle שהוגדר. הורדה מכל כתובת אחרת נחסמת.
 - הורדות לא יכולות לצאת מתיקיית ההורדות.
@@ -272,13 +285,24 @@ It picks your institution's login method by itself: a Chrome/Edge window where y
 claude mcp add moodle -s user -e MOODLE_SITE=tau -- "$PWD/.venv/bin/python" "$PWD/moodle_mcp.py"
 ```
 
-For Claude Desktop, add the JSON block shown above to `claude_desktop_config.json` (Settings → Developer → Edit Config; on macOS it lives in `~/Library/Application Support/Claude/`, on Windows in `%APPDATA%\Claude\`) and restart the app. The server runs on your own computer, so it works in Claude Code and Claude Desktop but not on claude.ai in the browser or in the phone app.
+For Claude Desktop, add the JSON block shown above to `claude_desktop_config.json` (Settings → Developer → Edit Config; on macOS it lives in `~/Library/Application Support/Claude/`, on Windows in `%APPDATA%\Claude\`) and restart the app. The server runs on your own computer, so it works in Claude Code and Claude Desktop. For claude.ai in the browser and the phone app, see [Use it anywhere](#remote-en).
 
 **Tools:** `whats_new` (everything that changed across your courses, in one call), `list_courses`, `course_contents`, `upcoming_deadlines`, `calendar_events`, `assignments` (with grade and grader feedback), `quizzes`, `grades`, `grades_overview`, `forum_discussions`, `forum_thread`, `notifications`, `download_file` and `download_course` (a whole course into one folder, skipping files you already have).
 
 Run `.venv/bin/python moodle_mcp.py --sites` for the full list of institutions with names and URLs; for anything not listed, set `MOODLE_URL`.
 
-**Other apps:** MCP is an open standard, so any app that runs local MCP servers works, whatever model it uses. Add the same JSON block to Cursor (`~/.cursor/mcp.json`), Windsurf (`~/.codeium/windsurf/mcp_config.json`), Gemini CLI (`~/.gemini/settings.json`) or LM Studio (Program → Install → Edit mcp.json). VS Code uses `.vscode/mcp.json` with a top-level `servers` key and `"type": "stdio"`; Codex CLI uses the TOML block above in `~/.codex/config.toml`. Only Claude Code has been tested. It does not work in ChatGPT, Gemini on the web, claude.ai or phone apps, which only connect to servers hosted on the internet.
+<a id="remote-en"></a>
+
+**Use it anywhere (claude.ai and phone):** host your own private copy; it holds your Moodle key, so one server per student.
+
+1. Fork this repo and sign up to [Render](https://render.com) with GitHub.
+2. In Render, **New → Blueprint**, pick your fork, and paste your key (the contents of `.token`) as `MOODLE_TOKEN`. Not at TAU? Change `MOODLE_SITE` in `render.yaml` first.
+3. Once deployed, copy `MCP_AUTH_TOKEN` from the **Environment** tab. It is the password protecting your server.
+4. In claude.ai, **Settings → Connectors → Add custom connector**: the URL is `https://<your-name>.onrender.com/mcp`, and under Request headers add `Authorization` with the value `Bearer <password>`.
+
+Never share the key or the password: either one opens your Moodle. The free plan sleeps after 15 minutes, so the next request takes about a minute. Instead of the download tools there is `read_file`, which reads PDF, Word, PowerPoint and images straight into the chat.
+
+**Other apps:** MCP is an open standard, so any app that runs local MCP servers works, whatever model it uses. Add the same JSON block to Cursor (`~/.cursor/mcp.json`), Windsurf (`~/.codeium/windsurf/mcp_config.json`), Gemini CLI (`~/.gemini/settings.json`) or LM Studio (Program → Install → Edit mcp.json). VS Code uses `.vscode/mcp.json` with a top-level `servers` key and `"type": "stdio"`; Codex CLI uses the TOML block above in `~/.codex/config.toml`. Only Claude Code has been tested. This local setup does not work in ChatGPT, Gemini on the web, claude.ai or phone apps, which only connect to servers hosted on the internet; for claude.ai and its phone app, host it as described above.
 
 All 37 sites were checked to be live Moodle sites (November 2026), but only TAU has been tested end to end with a real token.
 

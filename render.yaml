@@ -1,0 +1,19 @@
+# One-click hosting on Render's free plan. See "גישה מכל מקום" / "Use it anywhere" in the README.
+services:
+  - type: web
+    name: moodle-mcp
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements-remote.txt
+    startCommand: python moodle_remote.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: MOODLE_SITE
+        value: tau
+      - key: MOODLE_TOKEN      # you type it in Render; never commit it
+        sync: false
+      - key: MCP_AUTH_TOKEN    # Render makes a random password
+        generateValue: true

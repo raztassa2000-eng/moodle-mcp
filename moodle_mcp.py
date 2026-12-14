@@ -84,6 +84,7 @@ DOWNLOAD_DIR = Path(os.environ.get("MOODLE_DOWNLOAD_DIR", Path.home() / "Downloa
 mcp = FastMCP("moodle")
 _client = httpx.Client(timeout=30)
 _userid: int | None = None
+TZ: dt.tzinfo | None = None  # None = this computer's timezone; moodle_remote.py sets it explicitly
 
 
 def token() -> str:
@@ -131,7 +132,7 @@ def userid() -> int:
 
 
 def fmt_time(ts):
-    return dt.datetime.fromtimestamp(ts).strftime("%d/%m/%Y %H:%M") if ts else None
+    return dt.datetime.fromtimestamp(ts, TZ).strftime("%d/%m/%Y %H:%M") if ts else None
 
 
 class _Text(HTMLParser):
@@ -213,7 +214,7 @@ def _plugin_files(plugins) -> list[dict]:
             for p in plugins or [] for area in p.get("fileareas", []) for f in area.get("files", [])]
 
 
-def _fetch(fileurl: str, path: Path) -> int:
+def _fetch(fileurl: str, path: Path, max_bytes: int | None = None) -> int:
     """Stream a Moodle file to path. Returns the size in bytes."""
     url, base = urlsplit(fileurl), urlsplit(BASE)
     # Exact scheme+host match: the token is appended to this URL, so it must never leave Moodle.
@@ -234,6 +235,8 @@ def _fetch(fileurl: str, path: Path) -> int:
                 for chunk in r.iter_bytes():
                     fh.write(chunk)
                     size += len(chunk)
+                    if max_bytes and size > max_bytes:
+                        raise RuntimeError(f"File is larger than {max_bytes // 1048576} MB")
         tmp.replace(path)
     except httpx.HTTPError as e:
         # httpx puts the request URL (with the token) in its messages; never pass them on.
