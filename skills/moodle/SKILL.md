@@ -21,6 +21,7 @@ The `moodle` MCP server reads the user's own Moodle account. It is read-only: it
 | "Download everything for X", preparing for an exam | `download_course(course_id)`; pass `section` for one unit |
 | Grades in one course | `grades(course_id)` |
 | "How am I doing overall?" | `grades_overview` |
+| "What's the TA's email?", "who is in my group?" | `participants` with `role="staff"` or `search`; don't list a whole class unless asked |
 | "Any announcements?", "what did the lecturer say?" | `forum_discussions(course_id)`, then `forum_thread(discussion_id)` to read the replies |
 | "Was my work graded?", "any notifications?" | `notifications` |
 

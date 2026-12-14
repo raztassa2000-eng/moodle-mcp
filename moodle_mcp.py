@@ -345,6 +345,41 @@ def grades_overview() -> list[dict]:
 
 
 @mcp.tool()
+def participants(course_id: int, search: str = "", role: str = "", limit: int = 50) -> dict:
+    """People in a course: name, role, groups, and email when Moodle shows it to me. `search` matches
+    part of a name, email or group. `role`: "staff" (lecturers and assistants), "student", or a role name.
+    `matched` is the full count; raise `limit` only if the user really needs the whole list."""
+    page, people = 1000, []
+    for start in range(0, 3 * page, page):  # site-wide courses can have tens of thousands of users
+        got = call("core_enrol_get_enrolled_users", courseid=course_id, options=[
+            {"name": "userfields", "value": "id,fullname,email,roles,groups"},
+            {"name": "limitfrom", "value": start}, {"name": "limitnumber", "value": page}])
+        people += got
+        if len(got) < page:
+            break
+    complete = len(got) < page
+
+    words, role = search.lower().split(), role.strip().lower()
+    rows = []
+    for p in people:
+        roles = [r.get("shortname") or text(r.get("name")) for r in p.get("roles", [])]
+        groups = [text(g.get("name")) for g in p.get("groups", [])]
+        if role == "staff":
+            if not any("student" not in r.lower() and r.lower() != "guest" for r in roles):
+                continue
+        elif role and not any(role in r.lower() for r in roles):
+            continue
+        haystack = " ".join([p.get("fullname") or "", p.get("email") or "", *groups]).lower()
+        if all(w in haystack for w in words):
+            rows.append({"name": p.get("fullname"), "email": p.get("email") or None,
+                         "roles": roles, "groups": groups})
+    out = {"matched": len(rows), "participants": rows[:max(1, limit)]}
+    if not complete:
+        out["note"] = f"Very large course: only the first {len(people)} people were checked"
+    return out
+
+
+@mcp.tool()
 def forum_discussions(course_id: int, limit: int = 10) -> list[dict]:
     """Latest discussions in a course's forums (announcements included)."""
     forums = call("mod_forum_get_forums_by_courses", courseids=[course_id])
